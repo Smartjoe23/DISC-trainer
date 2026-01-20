@@ -1,0 +1,1557 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DISC-тренажёр для МП — HCP + Аптека</title>
+  <style>
+    :root{
+      /* Sandoz-like (приближённо к синему логотипа) */
+      --brand:#0460A9;
+      --brand-700:#034b84;
+      --brand-050:#eef6ff;
+      --ink:#0b1220;
+      --muted:#5b667a;
+      --card:#ffffff;
+      --bg:#f6f8fb;
+      --border:#d9e2ef;
+      --shadow: 0 10px 24px rgba(11,18,32,.08);
+      --radius: 16px;
+
+      --red:#d7263d;   /* 🔴 */
+      --yellow:#f2b705;/* 🟡 */
+      --green:#2aa775; /* 🟢 */
+      --blue:#1b6fd1;  /* 🔵 */
+
+      --focus: rgba(4, 96, 169, .25);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: Arial, Helvetica, sans-serif;
+      color:var(--ink);
+      background:var(--bg);
+    }
+    header{
+      background: linear-gradient(90deg, var(--brand), var(--brand-700));
+      color:#fff;
+      padding:16px 18px;
+      position:sticky;
+      top:0;
+      z-index:10;
+      box-shadow: 0 8px 18px rgba(0,0,0,.12);
+    }
+    .topbar{
+      max-width:1100px;
+      margin:0 auto;
+      display:flex;
+      gap:14px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .brand{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+    .brand h1{
+      font-size:16px;
+      margin:0;
+      letter-spacing:.2px;
+      font-weight:700;
+    }
+    .brand .sub{
+      font-size:12px;
+      opacity:.9;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      border:1px solid rgba(255,255,255,.25);
+      padding:8px 10px;
+      border-radius:999px;
+      font-size:12px;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .pill button{
+      border:none;
+      background: rgba(255,255,255,.14);
+      color:#fff;
+      padding:6px 10px;
+      border-radius:999px;
+      cursor:pointer;
+      font-size:12px;
+    }
+    .pill button:hover{ background: rgba(255,255,255,.22); }
+    main{
+      max-width:1100px;
+      margin:18px auto 50px;
+      padding:0 14px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:14px;
+    }
+    @media (max-width: 980px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow: var(--shadow);
+      padding:16px;
+    }
+    .title{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:10px;
+    }
+    .title h2{
+      margin:0;
+      font-size:16px;
+    }
+    .hint{
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.35;
+      margin:0;
+    }
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    label{
+      font-size:12px;
+      color:var(--muted);
+      display:block;
+      margin-bottom:6px;
+    }
+    select, input[type="number"], input[type="text"], textarea{
+      width:100%;
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:10px 12px;
+      font-size:14px;
+      outline:none;
+      background:#fff;
+    }
+    select:focus, input:focus, textarea:focus{
+      box-shadow: 0 0 0 4px var(--focus);
+      border-color: var(--brand);
+    }
+    textarea{ min-height:64px; resize:vertical; }
+    .controls{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+    .controls .full{ grid-column: 1 / -1; }
+    .btn{
+      border:none;
+      padding:12px 14px;
+      border-radius:14px;
+      font-weight:700;
+      cursor:pointer;
+      font-size:14px;
+      background: var(--brand);
+      color:#fff;
+    }
+    .btn:hover{ background: var(--brand-700); }
+    .btn.secondary{
+      background:#fff;
+      color:var(--brand);
+      border:1px solid var(--border);
+      font-weight:700;
+    }
+    .btn.secondary:hover{
+      border-color: var(--brand);
+    }
+    .btn.danger{
+      background:#fff;
+      color:#9b1c2a;
+      border:1px solid #f1c6cc;
+    }
+    .btn.danger:hover{ border-color:#d7263d; }
+    .kpi{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:10px;
+      margin-top:10px;
+    }
+    @media (max-width: 520px){
+      .kpi{ grid-template-columns: 1fr; }
+    }
+    .kpi .box{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:10px 12px;
+      background: var(--brand-050);
+    }
+    .kpi .box .v{ font-size:18px; font-weight:800; }
+    .kpi .box .k{ font-size:12px; color:var(--muted); margin-top:2px; }
+
+    .progress{
+      height:10px;
+      background:#e7eef8;
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid var(--border);
+      margin:10px 0 6px;
+    }
+    .progress > div{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, #ffffff, rgba(255,255,255,.2)), var(--brand);
+      border-radius:999px;
+    }
+    .badges{ display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 10px; }
+    .badge{
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      font-size:12px;
+      color:var(--muted);
+      background:#fff;
+      user-select:none;
+    }
+    .badge.persona{ background: var(--brand-050); color: var(--brand-700); border-color:#cfe0f7; }
+    .phrase{
+      font-size:18px;
+      line-height:1.35;
+      margin:10px 0 12px;
+      padding:14px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:#fff;
+    }
+    .choiceRow{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:10px;
+      margin:10px 0 8px;
+    }
+    @media (max-width: 720px){
+      .choiceRow{ grid-template-columns: 1fr 1fr; }
+    }
+    .choice{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px 12px;
+      cursor:pointer;
+      background:#fff;
+      text-align:left;
+      font-weight:800;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      outline:none;
+    }
+    .choice small{ font-weight:600; color:var(--muted); }
+    .choice:focus{ box-shadow: 0 0 0 4px var(--focus); border-color: var(--brand); }
+    .choice[data-k="D"]{ border-left: 6px solid var(--red); }
+    .choice[data-k="I"]{ border-left: 6px solid var(--yellow); }
+    .choice[data-k="S"]{ border-left: 6px solid var(--green); }
+    .choice[data-k="C"]{ border-left: 6px solid var(--blue); }
+    .choice.active{ background: var(--brand-050); border-color: #bcd6f6; }
+
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:6px;
+    }
+    .chip{
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:8px 10px;
+      font-size:13px;
+      cursor:pointer;
+      background:#fff;
+      user-select:none;
+    }
+    .chip.active{
+      border-color: var(--brand);
+      box-shadow: 0 0 0 4px var(--focus);
+    }
+
+    .feedback{
+      margin-top:12px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+      background:#fff;
+    }
+    .feedback.good{ border-color:#bfead8; background:#f3fbf7; }
+    .feedback.bad{ border-color:#f3c5cc; background:#fff5f6; }
+    .fbTitle{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:8px;
+      font-weight:900;
+    }
+    .muted{ color:var(--muted); font-size:13px; line-height:1.35; }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size:12px;
+      color:var(--muted);
+    }
+    .table{
+      width:100%;
+      border-collapse: collapse;
+      font-size:13px;
+      margin-top:10px;
+    }
+    .table th, .table td{
+      border:1px solid var(--border);
+      padding:8px 10px;
+      vertical-align:top;
+    }
+    .table th{
+      background: var(--brand-050);
+      text-align:left;
+    }
+    .footerNote{
+      margin-top:12px;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .smallLink{
+      color:#fff;
+      text-decoration:underline;
+      cursor:pointer;
+      opacity:.95;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <h1>DISC-тренажёр для медпредов</h1>
+        <div class="sub">HCP + Аптека/первостольник • “услышал → понял → выбрал ключ”</div>
+      </div>
+      <div class="pill">
+        <span id="statusPill">Готов к старту</span>
+        <button id="btnKey">Ключ / подсказки</button>
+        <button id="btnReset" title="Сбросить прогресс">Сброс</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <!-- LEFT: main -->
+      <section class="card" id="leftCard"></section>
+
+      <!-- RIGHT: sidebar -->
+      <aside class="card" id="rightCard"></aside>
+    </div>
+
+    <div class="footerNote">
+      Совет: используйте в тренинге режим <b>TRAIN</b> (мгновенная обратная связь), затем <b>EXAM</b> (без подсказок) и выгрузку CSV.
+    </div>
+  </main>
+
+<script>
+/** =========================
+ *  DATA MODEL
+ *  =========================
+ * item: { id, persona, text, type, pain, rationale, triggers[], sampleReply, calibrateQ }
+ * type: 'D' | 'I' | 'S' | 'C'
+ * persona: 'HCP' | 'PHARM'
+ */
+
+const TYPES = {
+  D: { emoji:"🔴", name:"Командир", pain:"время/контроль", colorVar:"--red",
+       short:"быстро, конкретно, вывод, решение",
+       replyFrame:"(1) вывод в 1 строку → (2) кому назначать/что сделать → (3) следующий шаг" },
+  I: { emoji:"🟡", name:"Звезда", pain:"контакт/интерес", colorVar:"--yellow",
+       short:"вовлечь, история, пример, ярко",
+       replyFrame:"(1) зацеп/фишка → (2) короткий кейс/пример → (3) вопрос на вовлечение" },
+  S: { emoji:"🟢", name:"Хранитель", pain:"безопасность/спокойствие", colorVar:"--green",
+       short:"спокойно, предсказуемо, по шагам, без давления",
+       replyFrame:"(1) признать осторожность → (2) безопасность/переносимость → (3) мягкий пилот по шагам" },
+  C: { emoji:"🔵", name:"Эксперт", pain:"доказательства/точность", colorVar:"--blue",
+       short:"факты, сравнение, ограничения, инструкция",
+       replyFrame:"(1) структура (эфф/безоп/огр) → (2) цифра/источник → (3) кому не подходит" },
+};
+
+const PAINS = [
+  { key:"время/контроль", label:"время/контроль" },
+  { key:"контакт/интерес", label:"контакт/интерес" },
+  { key:"безопасность/спокойствие", label:"безопасность/спокойствие" },
+  { key:"доказательства/точность", label:"доказательства/точность" },
+];
+
+const ITEMS = [
+  // ===== HCP (исходные 36, сохранены по смыслу) =====
+  {id:"H01", persona:"HCP", text:"«У меня две минуты. Сразу вывод.»", type:"D", pain:"время/контроль",
+    triggers:["две минуты","сразу вывод"], rationale:"Сигнал: дефицит времени + нужен итог, не детали.",
+    sampleReply:"Понял. В 20 секунд: ключевой вывод — X. Кому применять: A/B. Готов на следующем визите принести схему/кейс?",
+    calibrateQ:"Вам сейчас важнее вывод за 20 секунд или 2 факта для уверенности?"},
+
+  {id:"H02", persona:"HCP", text:"«Что вы от меня хотите конкретно?»", type:"D", pain:"время/контроль",
+    triggers:["конкретно","что хотите"], rationale:"Сигнал: запрос на действие и ясность ожиданий.",
+    sampleReply:"Конкретно: хочу согласовать 1 шаг — попробовать у X пациентов и дать обратную связь по результату.",
+    calibrateQ:"Ок — согласуем один шаг на сегодня?"},
+
+  {id:"H03", persona:"HCP", text:"«Не надо длинно. Один пункт — и всё.»", type:"D", pain:"время/контроль",
+    triggers:["не надо длинно","один пункт"], rationale:"Сигнал: сжатие, контроль времени, фокус на 1 тезис.",
+    sampleReply:"Один пункт: X даёт Y у таких-то пациентов. Если ок — на следующем визите принесу краткий алгоритм.",
+    calibrateQ:"Один пункт — про эффективность или про безопасность?"},
+
+  {id:"H04", persona:"HCP", text:"«Дайте мне практический смысл: кому назначать?»", type:"D", pain:"время/контроль",
+    triggers:["практический смысл","кому назначать"], rationale:"Сигнал: сразу в применение и критерии решения.",
+    sampleReply:"Практически: это для пациентов A/B при условиях C. Если хотите — зафиксируем 2–3 типичных профиля.",
+    calibrateQ:"Вам важнее профиль пациента или быстрый алгоритм выбора?"},
+
+  {id:"H05", persona:"HCP", text:"«Окей, быстро: чем это лучше того, что я делаю сейчас?»", type:"D", pain:"время/контроль",
+    triggers:["быстро","чем лучше"], rationale:"Сигнал: сравнение в 1 фразе, ориентир на результат.",
+    sampleReply:"Быстро: у X — преимущество Y (в таких-то случаях). Если ок — обсудим 1 группу пациентов для теста.",
+    calibrateQ:"Сравнить по эффективности или по переносимости?"},
+
+  {id:"H06", persona:"HCP", text:"«Если есть идея — говорите. Если нет — не тратим время.»", type:"D", pain:"время/контроль",
+    triggers:["не тратим время","есть идея"], rationale:"Сигнал: жёсткий контроль времени и полезности контакта.",
+    sampleReply:"Есть. За 30 секунд: X → Y у пациентов A/B. Следующий шаг — согласовать мини-пилот на 1–2 недели.",
+    calibrateQ:"Ок, 30 секунд и один следующий шаг — подходит?"},
+
+  {id:"H07", persona:"HCP", text:"«Мне не интересны детали. Скажите результат.»", type:"D", pain:"время/контроль",
+    triggers:["не интересны детали","результат"], rationale:"Сигнал: нужен итог/эффект, детали позже.",
+    sampleReply:"Результат: X улучшает Y у пациентов A/B. Если хотите — после визита оставлю 1 страницу с цифрами.",
+    calibrateQ:"Результат — клинический или организационный (удобство/режим)?"},
+
+  {id:"H08", persona:"HCP", text:"«Давайте договоримся: что вы принесёте на следующий визит?»", type:"D", pain:"время/контроль",
+    triggers:["договоримся","следующий визит"], rationale:"Сигнал: управление процессом, ожидание конкретного deliverable.",
+    sampleReply:"Договорились: принесу 1 страницу — критерии пациента + 2 ключевые цифры + ограничения. И короткий кейс.",
+    calibrateQ:"Что вам полезнее на следующий визит: алгоритм выбора или краткие данные/цифры?"},
+
+  {id:"H09", persona:"HCP", text:"«Я принимаю решение быстро. Не усложняйте.»", type:"D", pain:"время/контроль",
+    triggers:["решение быстро","не усложняйте"], rationale:"Сигнал: быстрый decision-making, минимум “воды”.",
+    sampleReply:"Ок. В одном предложении: X для A/B даёт Y. Если вы “за” — начнём с 3 пациентов и короткой обратной связи.",
+    calibrateQ:"Ок, 1 предложение и 1 шаг — договорились?"},
+
+  {id:"H10", persona:"HCP", text:"«О, привет! Ну рассказывай, что у тебя нового?»", type:"I", pain:"контакт/интерес",
+    triggers:["привет","что нового"], rationale:"Сигнал: открытый контакт, готовность слушать, интерес к новому.",
+    sampleReply:"Есть новинка: коротко — X. И есть живой кейс коллеги на похожих пациентах. Хотите на 1 минуту?",
+    calibrateQ:"Вам интереснее фишка в 1 строку или мини-кейс?"},
+
+  {id:"H11", persona:"HCP", text:"«Интересно. А есть живые примеры, как это у коллег работает?»", type:"I", pain:"контакт/интерес",
+    triggers:["живые примеры","у коллег"], rationale:"Сигнал: ценит социальное доказательство и истории.",
+    sampleReply:"Да. За минуту: у коллеги X на пациентах A/B получили Y. У вас похожая группа есть?",
+    calibrateQ:"Хотите пример из стационара или амбулатории?"},
+
+  {id:"H12", persona:"HCP", text:"«Давай коротко и ярко: в чём фишка?»", type:"I", pain:"контакт/интерес",
+    triggers:["ярко","фишка"], rationale:"Сигнал: нужен “hook”, эмоциональный вход.",
+    sampleReply:"Фишка: X делает Y проще/понятнее у A/B. Есть один короткий кейс — расскажу?",
+    calibrateQ:"Фишка важнее клиническая или по удобству применения?"},
+
+  {id:"H13", persona:"HCP", text:"«У меня сейчас настроение хорошее — удиви чем-нибудь полезным.»", type:"I", pain:"контакт/интерес",
+    triggers:["настроение","удиви"], rationale:"Сигнал: готовность к вовлечению, ожидает интересную подачу.",
+    sampleReply:"Тогда 30 секунд: одна находка по пациентам A/B + короткий кейс. А потом вы скажете: “берём/не берём”.",
+    calibrateQ:"С чего начать — с кейса или с одной цифры?"},
+
+  {id:"H14", persona:"HCP", text:"«А что сейчас в тренде? Что новое в подходах?»", type:"I", pain:"контакт/интерес",
+    triggers:["в тренде","что новое"], rationale:"Сигнал: интерес к новизне и общему контексту.",
+    sampleReply:"Тренд сейчас такой: X. В практике это значит Y для A/B. У вас такие пациенты встречаются?",
+    calibrateQ:"Хотите 1 тренд или 2–3 быстрых инсайта?"},
+
+  {id:"H15", persona:"HCP", text:"«Слушай, а у тебя есть какая-то классная история из практики?»", type:"I", pain:"контакт/интерес",
+    triggers:["история","из практики"], rationale:"Сигнал: просит сторителлинг как способ “войти в тему”.",
+    sampleReply:"Есть. Коротко: пациент A, ситуация B, сделали C — получили Y. Хотите, свяжем с вашими пациентами?",
+    calibrateQ:"История важнее про эффективность или про переносимость?"},
+
+  {id:"H16", persona:"HCP", text:"«Мне нравится, когда вы приходите с понятными идеями, а не с бумажками.»", type:"I", pain:"контакт/интерес",
+    triggers:["понятные идеи","не с бумажками"], rationale:"Сигнал: ценит человеческую подачу и ясную идею.",
+    sampleReply:"Супер. Тогда идея в 1 фразе: X для A/B даёт Y. И один пример — как внедрить без лишней нагрузки.",
+    calibrateQ:"Хотите сначала идею или сразу пример применения?"},
+
+  {id:"H17", persona:"HCP", text:"«Окей, звучит интересно. А как это можно применить у моих пациентов?»", type:"I", pain:"контакт/интерес",
+    triggers:["звучит интересно","у моих пациентов"], rationale:"Сигнал: вовлечённость + перевод в практику через диалог.",
+    sampleReply:"Давайте “примерим”: у каких ваших пациентов A/B это актуально? Я предложу 2 сценария применения.",
+    calibrateQ:"Кого возьмём как пример: типичный случай или сложный?"},
+
+  {id:"H18", persona:"HCP", text:"«Давайте быстро обсудим — потом я решу, хочу ли углубляться.»", type:"I", pain:"контакт/интерес",
+    triggers:["быстро обсудим","решу углубляться"], rationale:"Сигнал: любит “пробу” и выбор через интерес.",
+    sampleReply:"Ок. За 60 секунд: фишка + один кейс. Потом вы решите: углубляемся или стоп.",
+    calibrateQ:"60 секунд — фишка или кейс сначала?"},
+
+  {id:"H19", persona:"HCP", text:"«Я осторожно к новому отношусь. Давайте спокойно.»", type:"S", pain:"безопасность/спокойствие",
+    triggers:["осторожно","спокойно"], rationale:"Сигнал: нужен мягкий темп и снижение тревоги.",
+    sampleReply:"Понимаю. Давайте спокойно: сначала безопасность/переносимость, потом как мягко попробовать на 1–2 пациентах.",
+    calibrateQ:"С чего спокойнее начать: безопасность или пошаговое внедрение?"},
+
+  {id:"H20", persona:"HCP", text:"«Мне важно, чтобы было безопасно и предсказуемо.»", type:"S", pain:"безопасность/спокойствие",
+    triggers:["безопасно","предсказуемо"], rationale:"Сигнал: ключ — риск/переносимость/стабильность.",
+    sampleReply:"Согласен. Коротко: профиль безопасности такой-то, и можно начать мягко — с группы A и наблюдения.",
+    calibrateQ:"Вас больше волнуют побочные реакции или контроль/наблюдение?"},
+
+  {id:"H21", persona:"HCP", text:"«Не люблю, когда на меня давят. Давайте без спешки.»", type:"S", pain:"безопасность/спокойствие",
+    triggers:["не люблю давят","без спешки"], rationale:"Сигнал: важно уважение границ и отсутствие давления.",
+    sampleReply:"Конечно. Я не давлю. Покажу спокойно: что можно попробовать и как контролировать риски по шагам.",
+    calibrateQ:"Хорошо — начнём с 1 шага без обязательств?"},
+
+  {id:"H22", persona:"HCP", text:"«Сначала хочу понять переносимость и риски.»", type:"S", pain:"безопасность/спокойствие",
+    triggers:["переносимость","риски"], rationale:"Сигнал: безопасность первична, эффективность вторична на входе.",
+    sampleReply:"Давайте начнём с безопасности: частые реакции, что контролировать и кому лучше не назначать.",
+    calibrateQ:"Вас интересует частота реакций или группы риска?"},
+
+  {id:"H23", persona:"HCP", text:"«Я привык работать по схеме. Резко менять не буду.»", type:"S", pain:"безопасность/спокойствие",
+    triggers:["привык","резко менять не буду"], rationale:"Сигнал: сопротивление резким изменениям, нужен “мостик”.",
+    sampleReply:"Понимаю. Мы не ломаем схему — добавим мягкий вариант для узкой группы пациентов и посмотрим опыт.",
+    calibrateQ:"Добавить как “опцию” для каких пациентов было бы комфортно?"},
+
+  {id:"H24", persona:"HCP", text:"«Давайте по шагам: что вы предлагаете и как это внедрять?»", type:"S", pain:"безопасность/спокойствие",
+    triggers:["по шагам","как внедрять"], rationale:"Сигнал: любит предсказуемый план и этапность.",
+    sampleReply:"По шагам: 1) выбрать пациентов A, 2) стартовая схема B, 3) контроль C, 4) критерии успеха Y.",
+    calibrateQ:"С какого шага начнём: выбор пациентов или контроль?"},
+
+  {id:"H25", persona:"HCP", text:"«Если это можно мягко попробовать — тогда обсудим.»", type:"S", pain:"безопасность/спокойствие",
+    triggers:["мягко попробовать"], rationale:"Сигнал: готовность только к безопасному “пилоту”.",
+    sampleReply:"Да, можно мягко: 1–2 пациента, понятный контроль и критерии “стоп/продолжаем”.",
+    calibrateQ:"Какой критерий “стоп” для вас самый важный?"},
+
+  {id:"H26", persona:"HCP", text:"«Мне важно, чтобы пациенту было комфортно, без сюрпризов.»", type:"S", pain:"безопасность/спокойствие",
+    triggers:["комфортно","без сюрпризов"], rationale:"Сигнал: ориентир на стабильность и patient experience.",
+    sampleReply:"Согласен. По комфорту: режим простой, переносимость предсказуемая, и стартовать можно аккуратно.",
+    calibrateQ:"Комфорт — это про режим/удобство или про переносимость?"},
+
+  {id:"H27", persona:"HCP", text:"«Окей, но давайте так, чтобы я был уверен и спокойно попробовал.»", type:"S", pain:"безопасность/спокойствие",
+    triggers:["уверен","спокойно попробовал"], rationale:"Сигнал: нужен контроль риска и уверенность перед стартом.",
+    sampleReply:"Сделаем так: коротко по безопасности, затем план пилота и что мониторим. Вы будете спокойны.",
+    calibrateQ:"Что даст вам уверенность: цифра по безопасности или пошаговый план?"},
+
+  {id:"H28", persona:"HCP", text:"«На каких пациентах это смотрели?»", type:"C", pain:"доказательства/точность",
+    triggers:["на каких пациентах"], rationale:"Сигнал: методология и популяция — ключ.",
+    sampleReply:"Популяция: A/B, критерии такие-то. За 20 секунд дам структуру и где это отражено.",
+    calibrateQ:"Вам важнее критерии включения или исходы?"},
+
+  {id:"H29", persona:"HCP", text:"«Что по безопасности — конкретно? Какие побочные реакции и частота?»", type:"C", pain:"доказательства/точность",
+    triggers:["конкретно","частота"], rationale:"Сигнал: цифры, частоты, конкретика — не общие слова.",
+    sampleReply:"Конкретно: чаще всего X (≈…), реже Y (≈…). И кому особенно осторожно — группы риска такие-то.",
+    calibrateQ:"Хотите частоты или сначала группы риска?"},
+
+  {id:"H30", persona:"HCP", text:"«С чем сравнивали? Мне важно понимать базу.»", type:"C", pain:"доказательства/точность",
+    triggers:["с чем сравнивали","база"], rationale:"Сигнал: требует корректного сравнения/контекста данных.",
+    sampleReply:"Сравнение было с X. Ключевой результат Y. Ограничение: Z. Дальше обсудим применимость.",
+    calibrateQ:"Сравнить по эффективности или по безопасности?"},
+
+  {id:"H31", persona:"HCP", text:"«Какие ограничения у данных? Что остаётся “под вопросом”?»", type:"C", pain:"доказательства/точность",
+    triggers:["ограничения","под вопросом"], rationale:"Сигнал: зрелый эксперт — ищет границы применимости.",
+    sampleReply:"Ограничения: Z1/Z2. Под вопросом: Q. Поэтому лучше всего подходит пациентам A/B.",
+    calibrateQ:"Сначала ограничения или сначала где работает лучше всего?"},
+
+  {id:"H32", persona:"HCP", text:"«Мне нужны факты. Без общих слов.»", type:"C", pain:"доказательства/точность",
+    triggers:["факты","без общих слов"], rationale:"Сигнал: отсекает маркетинговую подачу, хочет доказательства.",
+    sampleReply:"Фактами: эффективность — Y, безопасность — X, ограничения — Z. Могу оставить 1 страницу с источником.",
+    calibrateQ:"С чего начать: эффективность или безопасность?"},
+
+  {id:"H33", persona:"HCP", text:"«Какие критерии включения/исключения? Кому это точно не подходит?»", type:"C", pain:"доказательства/точность",
+    triggers:["включения/исключения","не подходит"], rationale:"Сигнал: требует точной сегментации и противопоказаний/ограничений.",
+    sampleReply:"Точно не подходит: … (группы). Подходит: A/B при условиях C. Могу быстро структурировать.",
+    calibrateQ:"Вам важнее “кому нельзя” или “кому лучше всего”?"},
+
+  {id:"H34", persona:"HCP", text:"«Дайте структуру: эффективность, безопасность, ограничения — и тогда обсуждаем.»", type:"C", pain:"доказательства/точность",
+    triggers:["структуру","эффективность безопасность ограничения"], rationale:"Сигнал: мыслит рамкой доказательной беседы.",
+    sampleReply:"Структура так: 1) эффективность — Y, 2) безопасность — X, 3) ограничения — Z. Дальше — применимость к вашим пациентам.",
+    calibrateQ:"Ок — начинаем с эффективности?"},
+
+  {id:"H35", persona:"HCP", text:"«Я хочу понять, что говорит инструкция и рекомендации.»", type:"C", pain:"доказательства/точность",
+    triggers:["инструкция","рекомендации"], rationale:"Сигнал: ориентир на источники, формальные документы.",
+    sampleReply:"Да. По инструкции: … и по рекомендациям: … Коротко — как это применимо к A/B.",
+    calibrateQ:"Инструкция или рекомендации — что важнее сначала?"},
+
+  {id:"H36", persona:"HCP", text:"«Если это серьёзно — покажите, где это подтверждено. Коротко, но точно.»", type:"C", pain:"доказательства/точность",
+    triggers:["где подтверждено","коротко но точно"], rationale:"Сигнал: требование источника + точности без лишних слов.",
+    sampleReply:"Подтверждено там-то: ключевой вывод Y, ограничение Z. В 30 секунд покажу применимость к вашим пациентам.",
+    calibrateQ:"Показать источник или сначала 1 цифру результата?"},
+
+  // ===== PHARM (аптека / первостольник) — 24 фразы =====
+  {id:"P01", persona:"PHARM", text:"«У нас очередь. Говорите по делу — что вы предлагаете?»", type:"D", pain:"время/контроль",
+    triggers:["очередь","по делу","что предлагаете"], rationale:"Сигнал: время, конкретное действие/условие.",
+    sampleReply:"Понял. 20 секунд: предлагаю X — для таких-то запросов. И один следующий шаг: согласуем наличие/выкладку/памятку.",
+    calibrateQ:"Вам сейчас важнее цена/условия или сценарий рекомендации?"},
+
+  {id:"P02", persona:"PHARM", text:"«Сразу скажите: это будет продаваться или нет?»", type:"D", pain:"время/контроль",
+    triggers:["сразу","продаваться"], rationale:"Сигнал: результат/продажи первичны.",
+    sampleReply:"Скажу коротко: продаётся, когда запрос A/B. Дам 2 фразы для первостольника и критерии кому предлагать.",
+    calibrateQ:"Оценить спрос по запросам или по замене аналогов?"},
+
+  {id:"P03", persona:"PHARM", text:"«Мне нужны конкретные условия: цена, промо, что сделаете вы?»", type:"D", pain:"время/контроль",
+    triggers:["конкретные условия","что сделаете вы"], rationale:"Сигнал: контроль договорённостей и условий.",
+    sampleReply:"Конкретно: условия такие-то. Со своей стороны — материалы/обучение 5 минут/скрипт первостольнику.",
+    calibrateQ:"Важнее промо-условие или обучение первостольника?"},
+
+  {id:"P04", persona:"PHARM", text:"«Не надо презентацию. Один тезис и дальше работаем.»", type:"D", pain:"время/контроль",
+    triggers:["не надо презентацию","один тезис"], rationale:"Сигнал: быстрый формат и действие.",
+    sampleReply:"Один тезис: X закрывает запрос Y у клиентов. Дальше — договоримся о 1 шаге внедрения.",
+    calibrateQ:"Один тезис — про спрос или про отличие от аналога?"},
+
+  {id:"P05", persona:"PHARM", text:"«О, привет! Как дела? Что новенького привёз?»", type:"I", pain:"контакт/интерес",
+    triggers:["привет","как дела","что новенького"], rationale:"Сигнал: контакт, вовлечение через общение.",
+    sampleReply:"Привет! Есть новинка и короткий кейс “как у соседней аптеки пошло”. Хотите за минуту?",
+    calibrateQ:"Начать с истории или с одной “фишки”?"},
+
+  {id:"P06", persona:"PHARM", text:"«Есть что-то интересное, что люди реально спрашивают?»", type:"I", pain:"контакт/интерес",
+    triggers:["интересное","люди спрашивают"], rationale:"Сигнал: интерес к “живым” запросам и трендам.",
+    sampleReply:"Да: чаще всего спрашивают про A/B. Для этого X подходит так-то. Дам 2 фразы первостольнику.",
+    calibrateQ:"Вам важнее тренды спроса или короткий скрипт?"},
+
+  {id:"P07", persona:"PHARM", text:"«Дайте пример, как вы это объясняете простыми словами клиенту.»", type:"I", pain:"контакт/интерес",
+    triggers:["пример","простыми словами"], rationale:"Сигнал: ценит подачу и коммуникацию “как говорить”.",
+    sampleReply:"Конечно. Пример фразы: “…”. И уточняющий вопрос клиенту: “…”. Хотите 2 варианта — короткий и мягкий?",
+    calibrateQ:"Скрипт на 10 секунд или на 30 секунд?"},
+
+  {id:"P08", persona:"PHARM", text:"«Окей, звучит интересно. А расскажите историю из практики — было такое?»", type:"I", pain:"контакт/интерес",
+    triggers:["история","звучит интересно"], rationale:"Сигнал: вовлечение через кейс/историю.",
+    sampleReply:"Да. Коротко: запрос A → предложили X → клиент доволен по причине Y. У вас такие запросы частые?",
+    calibrateQ:"История важнее про эффект или про удобство?"},
+
+  {id:"P09", persona:"PHARM", text:"«Я не люблю резкие изменения. Давайте спокойно и постепенно.»", type:"S", pain:"безопасность/спокойствие",
+    triggers:["не люблю резкие изменения","постепенно"], rationale:"Сигнал: стабильность и плавное внедрение.",
+    sampleReply:"Понимаю. Сделаем мягко: начнём с 1 категории запросов, дадим короткую памятку, посмотрим 1–2 недели.",
+    calibrateQ:"Начать с памятки или с мини-обучения первостольника?"},
+
+  {id:"P10", persona:"PHARM", text:"«Сначала хочу быть уверен, что это не создаст проблем клиентам.»", type:"S", pain:"безопасность/спокойствие",
+    triggers:["быть уверен","не создаст проблем"], rationale:"Сигнал: минимизация рисков и негативного опыта клиента.",
+    sampleReply:"Согласен. Обсудим спокойно: кому подходит, кому лучше не предлагать, и как отвечать на вопросы клиента.",
+    calibrateQ:"Больше волнует переносимость или коммуникация с клиентом?"},
+
+  {id:"P11", persona:"PHARM", text:"«Мне важно, чтобы было предсказуемо: без возвратов и жалоб.»", type:"S", pain:"безопасность/спокойствие",
+    triggers:["предсказуемо","возвратов","жалоб"], rationale:"Сигнал: стабильность и снижение негативных сценариев.",
+    sampleReply:"Понимаю. Дам чёткие критерии “кому предлагать/кому нет” и 2 фразы, чтобы снизить риск жалоб.",
+    calibrateQ:"Сначала критерии клиента или работа с вопросами/возражениями?"},
+
+  {id:"P12", persona:"PHARM", text:"«Давайте по шагам: что делаем, чтобы команда не путалась?»", type:"S", pain:"безопасность/спокойствие",
+    triggers:["по шагам","команда не путалась"], rationale:"Сигнал: процесс и спокойное внедрение в команду.",
+    sampleReply:"По шагам: 1) 5 минут бриф, 2) памятка, 3) 2 сценария рекомендации, 4) контроль вопросов от клиентов.",
+    calibrateQ:"Кому из команды сделать упор: новичкам или всем одинаково?"},
+
+  {id:"P13", persona:"PHARM", text:"«Покажите документы: регистрация, инструкция, подтверждения.»", type:"C", pain:"доказательства/точность",
+    triggers:["документы","инструкция"], rationale:"Сигнал: формальная база и точность.",
+    sampleReply:"Да. Коротко: по инструкции — так-то, ограничения — такие-то. Оставлю 1 страницу с ключевыми пунктами.",
+    calibrateQ:"Важнее инструкция или ограничения/кому не подходит?"},
+
+  {id:"P14", persona:"PHARM", text:"«С чем сравнить? Чем отличается от ближайших аналогов?»", type:"C", pain:"доказательства/точность",
+    triggers:["с чем сравнить","чем отличается"], rationale:"Сигнал: аналитическое сравнение и точная дифференциация.",
+    sampleReply:"Сравнение по 3 пунктам: 1) … 2) … 3) … И где границы применимости.",
+    calibrateQ:"Сравнить по составу/форме или по применению/ограничениям?"},
+
+  {id:"P15", persona:"PHARM", text:"«Какие ограничения? Кому лучше не рекомендовать?»", type:"C", pain:"доказательства/точность",
+    triggers:["ограничения","не рекомендовать"], rationale:"Сигнал: риски, ограничения, точные условия рекомендации.",
+    sampleReply:"Точно не рекомендовать при …; осторожно при …; подходит при … Я дам короткий список для первостольника.",
+    calibrateQ:"Сначала “кому нельзя” или “кому подходит лучше всего”?"},
+
+  {id:"P16", persona:"PHARM", text:"«Мне нужны чёткие формулировки для команды: что говорить и что не говорить.»", type:"C", pain:"доказательства/точность",
+    triggers:["чёткие формулировки","что не говорить"], rationale:"Сигнал: точность речи, контроль рисков коммуникации.",
+    sampleReply:"Сделаем: 2 “можно говорить” и 2 “нельзя”. И короткий алгоритм вопросов клиенту.",
+    calibrateQ:"Важнее запреты или готовые фразы?"},
+
+  // Ещё 8 фраз, чтобы было 24 (баланс типов)
+  {id:"P17", persona:"PHARM", text:"«Если коротко: сколько это будет стоить и когда привезёте?»", type:"D", pain:"время/контроль",
+    triggers:["сколько","когда"], rationale:"Сигнал: решение через конкретные параметры и сроки.",
+    sampleReply:"Цена такая-то, срок поставки такой-то. Если ок — закрепим 1 шаг: минимальный остаток и напоминание первостольнику.",
+    calibrateQ:"Важнее срок поставки или ценовое сравнение?"},
+
+  {id:"P18", persona:"PHARM", text:"«О, класс! А есть какой-то “лайфхак”, как предлагать это клиентам?»", type:"I", pain:"контакт/интерес",
+    triggers:["класс","лайфхак"], rationale:"Сигнал: хочет фишку и лёгкую подачу.",
+    sampleReply:"Есть лайфхак: 1 вопрос клиенту + 1 фраза выгоды. Дать два варианта — мягкий и уверенный?",
+    calibrateQ:"Лайфхак на 10 секунд или на 30 секунд?"},
+
+  {id:"P19", persona:"PHARM", text:"«Давайте без “обязаловки”. Просто оставьте материалы — я посмотрю.»", type:"S", pain:"безопасность/спокойствие",
+    triggers:["без обязаловки","я посмотрю"], rationale:"Сигнал: избегает давления, хочет спокойного решения.",
+    sampleReply:"Конечно. Оставлю 1 лист: кому подходит/кому нет + 2 фразы. И вернусь, когда вам удобно, без давления.",
+    calibrateQ:"Вернуться через неделю или когда вы сами скажете?"},
+
+  {id:"P20", persona:"PHARM", text:"«Мне важно, чтобы у команды не было путаницы и ошибок.»", type:"S", pain:"безопасность/спокойствие",
+    triggers:["путаницы","ошибок"], rationale:"Сигнал: стабильность процесса и снижение ошибок.",
+    sampleReply:"Сделаем просто: 2 правила, 2 сценария, 2 запрета. И короткий контрольный чек-лист.",
+    calibrateQ:"Команда путается чаще в показаниях или в формулировках?"},
+
+  {id:"P21", persona:"PHARM", text:"«Какая частота нежелательных реакций? Мне нужна точность.»", type:"C", pain:"доказательства/точность",
+    triggers:["частота","точность"], rationale:"Сигнал: запрашивает цифры и конкретику.",
+    sampleReply:"По данным: чаще X, реже Y, и кому осторожно. Дам краткую карточку “вопрос-ответ” для первостольника.",
+    calibrateQ:"Нужны частоты или группы риска?"},
+
+  {id:"P22", persona:"PHARM", text:"«Покажите, где это написано: инструкция/рекомендации/источник.»", type:"C", pain:"доказательства/точность",
+    triggers:["где написано","источник"], rationale:"Сигнал: ориентация на источники и формальную базу.",
+    sampleReply:"Да. В источнике указано … Коротко выделю 3 пункта и оставлю копию/выжимку.",
+    calibrateQ:"Показать источник или сначала 1 вывод?"},
+
+  {id:"P23", persona:"PHARM", text:"«Окей, давайте быстро: что вы хотите, чтобы мы сделали?»", type:"D", pain:"время/контроль",
+    triggers:["быстро","что вы хотите"], rationale:"Сигнал: запрос на действие и договорённость.",
+    sampleReply:"Хочу 1 шаг: включить X как опцию при запросах A/B и дать команде 2 фразы. Через неделю — короткая обратная связь.",
+    calibrateQ:"Согласуем шаг по выкладке или по скрипту первостольнику?"},
+
+  {id:"P24", persona:"PHARM", text:"«Мне нравится, когда вы приходите “по-человечески”, а не сухо.»", type:"I", pain:"контакт/интерес",
+    triggers:["по-человечески","не сухо"], rationale:"Сигнал: важен контакт и стиль общения.",
+    sampleReply:"Супер. Тогда: 1 фишка + 1 история из практики + 1 вопрос, чтобы “примерить” на ваших клиентов.",
+    calibrateQ:"Начать с истории или с фишки?"}
+];
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+const STORAGE_KEY = "disc_trainer_v1";
+
+const App = {
+  state: {
+    screen: "setup", // setup | quiz | results | key
+    mode: "train",   // train | exam
+    scope: "all",    // all | hcp | pharm
+    count: 20,       // number | 0 for all
+    requirePain: true,
+    requireReply: true,
+    timerOn: false,
+    timerSec: 0,
+    startedAt: null,
+
+    questions: [],
+    idx: 0,
+    answers: [],
+
+    // current
+    pickType: null,
+    pickPain: null,
+    replyText: "",
+
+    showFeedback: false,
+    lastCorrect: null,
+  },
+  load(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return;
+      const saved = JSON.parse(raw);
+      // берём только настройки, не тащим старый прогресс, чтобы не было “залипания”
+      const keep = ["mode","scope","count","requirePain","requireReply","timerOn"];
+      keep.forEach(k => { if(saved && k in saved) App.state[k] = saved[k]; });
+    }catch(e){}
+  },
+  save(){
+    const {mode,scope,count,requirePain,requireReply,timerOn} = App.state;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({mode,scope,count,requirePain,requireReply,timerOn}));
+  },
+  resetAll(){
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  }
+};
+
+const $left = document.getElementById("leftCard");
+const $right = document.getElementById("rightCard");
+const $status = document.getElementById("statusPill");
+
+document.getElementById("btnReset").addEventListener("click", ()=>App.resetAll());
+document.getElementById("btnKey").addEventListener("click", ()=>{
+  App.state.screen = (App.state.screen === "key") ? "setup" : "key";
+  render();
+});
+
+function formatTime(sec){
+  const m = Math.floor(sec/60);
+  const s = sec%60;
+  return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+}
+
+let timerHandle = null;
+function startTimer(){
+  stopTimer();
+  if(!App.state.timerOn) return;
+  App.state.timerSec = 0;
+  timerHandle = setInterval(()=>{
+    App.state.timerSec += 1;
+    renderSidebar(); // только правую панель обновляем
+  }, 1000);
+}
+function stopTimer(){
+  if(timerHandle){ clearInterval(timerHandle); timerHandle = null; }
+}
+
+function getPool(){
+  let pool = ITEMS;
+  if(App.state.scope === "hcp") pool = pool.filter(x=>x.persona==="HCP");
+  if(App.state.scope === "pharm") pool = pool.filter(x=>x.persona==="PHARM");
+  return pool;
+}
+
+function buildQuiz(){
+  const pool = getPool();
+  const all = shuffle(pool);
+  const count = App.state.count === 0 ? all.length : Math.min(App.state.count, all.length);
+  App.state.questions = all.slice(0, count);
+  App.state.idx = 0;
+  App.state.answers = [];
+  App.state.pickType = null;
+  App.state.pickPain = null;
+  App.state.replyText = "";
+  App.state.showFeedback = false;
+  App.state.lastCorrect = null;
+  App.state.startedAt = new Date().toISOString();
+  startTimer();
+  updateStatus();
+}
+
+function updateStatus(){
+  if(App.state.screen === "quiz"){
+    $status.textContent = `${App.state.mode.toUpperCase()} • ${App.state.idx+1}/${App.state.questions.length}`;
+  } else if(App.state.screen === "results"){
+    $status.textContent = "Результаты";
+  } else if(App.state.screen === "key"){
+    $status.textContent = "Ключ / подсказки";
+  } else {
+    $status.textContent = "Готов к старту";
+  }
+}
+
+function personaLabel(p){
+  return p==="HCP" ? "HCP (кабинет)" : "Аптека / первостольник";
+}
+
+function typeLabel(t){
+  const T = TYPES[t];
+  return `${T.emoji} ${T.name} (${t})`;
+}
+
+function render(){
+  updateStatus();
+  renderMain();
+  renderSidebar();
+  App.save();
+}
+
+function renderMain(){
+  const s = App.state.screen;
+  if(s === "setup") return renderSetup();
+  if(s === "quiz") return renderQuiz();
+  if(s === "results") return renderResults();
+  if(s === "key") return renderKey();
+}
+
+function renderSetup(){
+  const poolCount = getPool().length;
+  $left.innerHTML = `
+    <div class="title">
+      <h2>Настройка тренажёра</h2>
+      <div class="badge">Вопросов в пуле: <b>${poolCount}</b></div>
+    </div>
+    <p class="hint">
+      Режим <b>TRAIN</b> даёт мгновенную обратную связь (учимся). Режим <b>EXAM</b> — без подсказок (проверка).
+      Вопросы перемешиваются автоматически.
+    </p>
+
+    <div class="controls" style="margin-top:12px;">
+      <div>
+        <label>Режим</label>
+        <select id="selMode">
+          <option value="train">TRAIN — с обратной связью</option>
+          <option value="exam">EXAM — без подсказок</option>
+        </select>
+      </div>
+      <div>
+        <label>Контекст</label>
+        <select id="selScope">
+          <option value="all">Микс: HCP + Аптека</option>
+          <option value="hcp">Только HCP (кабинет)</option>
+          <option value="pharm">Только аптека/первостольник</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Сколько вопросов в попытке</label>
+        <select id="selCount">
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="30">30</option>
+          <option value="0">Все (${poolCount})</option>
+        </select>
+      </div>
+      <div>
+        <label>Таймер (для EXAM, опционально)</label>
+        <select id="selTimer">
+          <option value="off">выкл</option>
+          <option value="on">вкл</option>
+        </select>
+      </div>
+
+      <div>
+        <label><input id="chkPain" type="checkbox" /> Включить “первая боль”</label>
+        <div class="muted">Рекомендуется: да. Усиливает перенос в реальный визит.</div>
+      </div>
+      <div>
+        <label><input id="chkReply" type="checkbox" /> Требовать 1 фразу ответа МП</label>
+        <div class="muted">Рекомендуется: да. Это превращает упражнение в навык.</div>
+      </div>
+
+      <div class="full">
+        <button class="btn" id="btnStart">Старт</button>
+      </div>
+    </div>
+  `;
+
+  $right.innerHTML = `
+    <div class="title">
+      <h2>Как тренажёр “учит”</h2>
+    </div>
+    <div class="muted">
+      1) Выбираем тип по боли. 2) При желании фиксируем “первую боль”. 3) Пишем 1 фразу захода.
+      <br><br>
+      <b>Калибровка</b>: если сомневаешься — задай 1 вопрос (подсказка покажется в TRAIN).
+    </div>
+
+    <div class="kpi">
+      <div class="box"><div class="v">4</div><div class="k">типа (D/I/S/C)</div></div>
+      <div class="box"><div class="v">${poolCount}</div><div class="k">фраз в пуле</div></div>
+      <div class="box"><div class="v">CSV</div><div class="k">выгрузка результатов</div></div>
+    </div>
+  `;
+
+  // set defaults in UI
+  const selMode = document.getElementById("selMode");
+  const selScope = document.getElementById("selScope");
+  const selCount = document.getElementById("selCount");
+  const selTimer = document.getElementById("selTimer");
+  const chkPain = document.getElementById("chkPain");
+  const chkReply = document.getElementById("chkReply");
+
+  selMode.value = App.state.mode;
+  selScope.value = App.state.scope;
+  selCount.value = String(App.state.count);
+  selTimer.value = App.state.timerOn ? "on" : "off";
+  chkPain.checked = App.state.requirePain;
+  chkReply.checked = App.state.requireReply;
+
+  selMode.addEventListener("change", e=>{ App.state.mode = e.target.value; renderSidebar(); });
+  selScope.addEventListener("change", e=>{ App.state.scope = e.target.value; render(); });
+  selCount.addEventListener("change", e=>{ App.state.count = Number(e.target.value); render(); });
+  selTimer.addEventListener("change", e=>{ App.state.timerOn = (e.target.value==="on"); renderSidebar(); });
+  chkPain.addEventListener("change", e=>{ App.state.requirePain = e.target.checked; });
+  chkReply.addEventListener("change", e=>{ App.state.requireReply = e.target.checked; });
+
+  document.getElementById("btnStart").addEventListener("click", ()=>{
+    buildQuiz();
+    App.state.screen = "quiz";
+    render();
+  });
+}
+
+function currentQ(){
+  return App.state.questions[App.state.idx];
+}
+
+function renderQuiz(){
+  const q = currentQ();
+  const total = App.state.questions.length;
+  const i = App.state.idx;
+  const pct = Math.round((i)/total*100);
+
+  const persona = personaLabel(q.persona);
+  const mode = App.state.mode;
+
+  $left.innerHTML = `
+    <div class="title">
+      <h2>Вопрос ${i+1} из ${total}</h2>
+      <div class="badge">${mode.toUpperCase()}</div>
+    </div>
+
+    <div class="progress" aria-label="progress">
+      <div style="width:${pct}%;"></div>
+    </div>
+
+    <div class="badges">
+      <div class="badge persona">${persona}</div>
+      <div class="badge">Цель: определить тип по фразе</div>
+    </div>
+
+    <div class="phrase">${escapeHtml(q.text)}</div>
+
+    <div class="choiceRow" role="group" aria-label="Выбор типа">
+      ${renderTypeChoice("D")}
+      ${renderTypeChoice("I")}
+      ${renderTypeChoice("S")}
+      ${renderTypeChoice("C")}
+    </div>
+
+    ${App.state.requirePain ? `
+      <div style="margin-top:10px;">
+        <label>Опционально: “первая боль” (1 слово)</label>
+        <div class="chips" id="painChips">
+          ${PAINS.map(p=>`<div class="chip ${App.state.pickPain===p.key?"active":""}" data-p="${p.key}">${p.label}</div>`).join("")}
+        </div>
+      </div>
+    ` : ``}
+
+    ${App.state.requireReply ? `
+      <div style="margin-top:10px;">
+        <label>Что скажу в ответ (1 короткая фраза МП)</label>
+        <textarea id="replyBox" placeholder="Например: “Понял. В 20 секунд: …”">${escapeHtml(App.state.replyText||"")}</textarea>
+      </div>
+    ` : ``}
+
+    <div class="controls" style="margin-top:12px;">
+      <button class="btn secondary" id="btnBack" ${i===0?"disabled":""}>Назад</button>
+      <button class="btn" id="btnSubmit">${mode==="train" ? "Проверить" : "Далее"}</button>
+      <button class="btn danger full" id="btnStop">Завершить попытку</button>
+    </div>
+
+    <div id="feedbackSlot"></div>
+  `;
+
+  // bind type choices
+  $left.querySelectorAll(".choice").forEach(el=>{
+    el.addEventListener("click", ()=>{
+      App.state.pickType = el.dataset.k;
+      App.state.showFeedback = false;
+      render(); // refresh selections
+    });
+  });
+
+  // pain chips
+  const chips = $left.querySelectorAll(".chip");
+  chips.forEach(ch=>{
+    ch.addEventListener("click", ()=>{
+      const p = ch.dataset.p;
+      App.state.pickPain = (App.state.pickPain===p) ? null : p;
+      render();
+    });
+  });
+
+  // reply box
+  const replyBox = document.getElementById("replyBox");
+  if(replyBox){
+    replyBox.addEventListener("input", e=>{
+      App.state.replyText = e.target.value;
+    });
+  }
+
+  document.getElementById("btnBack").addEventListener("click", ()=>{
+    if(App.state.idx===0) return;
+    // restore previous answer into UI
+    App.state.idx -= 1;
+    const prev = App.state.answers[App.state.idx];
+    App.state.pickType = prev?.pickType ?? null;
+    App.state.pickPain = prev?.pickPain ?? null;
+    App.state.replyText = prev?.replyText ?? "";
+    App.state.showFeedback = false;
+    render();
+  });
+
+  document.getElementById("btnStop").addEventListener("click", ()=>{
+    finishQuiz();
+  });
+
+  document.getElementById("btnSubmit").addEventListener("click", ()=>{
+    const needType = true;
+    if(needType && !App.state.pickType){
+      alert("Выбери цвет (тип) — 🔴/🟡/🟢/🔵");
+      return;
+    }
+    if(App.state.requireReply){
+      const txt = (App.state.replyText||"").trim();
+      if(txt.length < 6){
+        alert("Напиши 1 короткую фразу ответа МП (минимум 6 символов).");
+        return;
+      }
+    }
+
+    // save answer
+    const ans = {
+      itemId: q.id,
+      persona: q.persona,
+      text: q.text,
+      correctType: q.type,
+      correctPain: q.pain,
+      pickType: App.state.pickType,
+      pickPain: App.state.pickPain,
+      replyText: (App.state.replyText||"").trim(),
+      at: new Date().toISOString()
+    };
+
+    App.state.answers[App.state.idx] = ans;
+
+    if(App.state.mode === "train"){
+      App.state.showFeedback = true;
+      App.state.lastCorrect = (App.state.pickType === q.type);
+      renderFeedback();
+    } else {
+      // exam → next
+      nextOrFinish();
+    }
+  });
+
+  if(App.state.showFeedback){
+    renderFeedback();
+  }
+}
+
+function renderTypeChoice(k){
+  const T = TYPES[k];
+  const active = (App.state.pickType===k) ? "active" : "";
+  return `
+    <button class="choice ${active}" data-k="${k}" type="button">
+      <div>${T.emoji} ${T.name} <span class="mono">(${k})</span></div>
+      <small>${T.short}</small>
+    </button>
+  `;
+}
+
+function renderFeedback(){
+  const q = currentQ();
+  const ans = App.state.answers[App.state.idx];
+  const okType = ans.pickType === q.type;
+  const okPain = ans.pickPain ? (ans.pickPain === q.pain) : null;
+
+  const goodBad = okType ? "good" : "bad";
+  const icon = okType ? "✅" : "❌";
+
+  const Tcorr = TYPES[q.type];
+  const Tp = ans.pickType ? TYPES[ans.pickType] : null;
+
+  const painLine = App.state.requirePain ? `
+    <div class="muted">
+      Первая боль: <b>${q.pain}</b>
+      ${ans.pickPain ? `• твой выбор: <b>${ans.pickPain}</b> ${okPain ? "✅" : "❌"}` : "• (не выбрано)"}
+    </div>
+  ` : "";
+
+  const html = `
+    <div class="feedback ${goodBad}">
+      <div class="fbTitle">
+        <div>${icon} Правильный ответ: <span style="color:var(${Tcorr.colorVar});">${typeLabel(q.type)}</span></div>
+        <div class="badge">Триггеры: ${q.triggers.map(t=>`<span class="mono">${escapeHtml(t)}</span>`).join(", ")}</div>
+      </div>
+
+      <div class="muted"><b>Почему:</b> ${escapeHtml(q.rationale)}</div>
+      ${painLine}
+
+      <div class="muted" style="margin-top:8px;">
+        <b>Эталон захода МП (1 фраза):</b><br>
+        “${escapeHtml(q.sampleReply)}”
+      </div>
+
+      <div class="muted" style="margin-top:8px;">
+        <b>Если тип смешанный — калибровочный вопрос:</b><br>
+        “${escapeHtml(q.calibrateQ)}”
+      </div>
+
+      <div class="controls" style="margin-top:10px;">
+        <button class="btn" id="btnNextTrain">Далее</button>
+      </div>
+    </div>
+  `;
+  document.getElementById("feedbackSlot").innerHTML = html;
+
+  document.getElementById("btnNextTrain").addEventListener("click", ()=>{
+    nextOrFinish();
+  });
+}
+
+function nextOrFinish(){
+  App.state.pickType = null;
+  App.state.pickPain = null;
+  App.state.replyText = "";
+  App.state.showFeedback = false;
+  App.state.lastCorrect = null;
+
+  if(App.state.idx < App.state.questions.length - 1){
+    App.state.idx += 1;
+    render();
+  } else {
+    finishQuiz();
+  }
+}
+
+function finishQuiz(){
+  stopTimer();
+  App.state.screen = "results";
+  render();
+}
+
+function score(){
+  const answers = App.state.answers.filter(Boolean);
+  const total = App.state.questions.length;
+  const correctType = answers.filter(a=>a.pickType===a.correctType).length;
+
+  const painAnswered = answers.filter(a=>a.pickPain).length;
+  const correctPain = answers.filter(a=>a.pickPain && a.pickPain===a.correctPain).length;
+
+  return {
+    total,
+    answered: answers.length,
+    correctType,
+    accType: total? Math.round(correctType/total*100) : 0,
+    painAnswered,
+    correctPain,
+    accPain: painAnswered? Math.round(correctPain/painAnswered*100) : 0
+  };
+}
+
+function breakdownBy(field){
+  const answers = App.state.answers.filter(Boolean);
+  const map = new Map();
+  for(const a of answers){
+    const key = a[field];
+    if(!map.has(key)) map.set(key, {n:0, ok:0});
+    const v = map.get(key);
+    v.n += 1;
+    if(a.pickType===a.correctType) v.ok += 1;
+  }
+  const rows = [...map.entries()].map(([k,v])=>({
+    key:k, n:v.n, ok:v.ok, acc: v.n? Math.round(v.ok/v.n*100):0
+  }));
+  rows.sort((a,b)=>b.n-a.n);
+  return rows;
+}
+
+function confusionMatrix(){
+  const answers = App.state.answers.filter(Boolean);
+  const keys = ["D","I","S","C"];
+  const m = {};
+  keys.forEach(r=>{ m[r]={}; keys.forEach(c=>m[r][c]=0); });
+  for(const a of answers){
+    const r = a.correctType;
+    const c = a.pickType || "D";
+    if(m[r] && m[r][c]!=null) m[r][c]+=1;
+  }
+  return {keys, m};
+}
+
+function renderResults(){
+  const sc = score();
+  const byType = breakdownBy("correctType");
+  const byPersona = breakdownBy("persona");
+  const miss = App.state.answers.filter(Boolean).filter(a=>a.pickType!==a.correctType);
+
+  const cm = confusionMatrix();
+
+  $left.innerHTML = `
+    <div class="title">
+      <h2>Результаты попытки</h2>
+      <div class="badge">${App.state.mode.toUpperCase()} • ${App.state.questions.length} вопросов</div>
+    </div>
+
+    <div class="kpi">
+      <div class="box"><div class="v">${sc.accType}%</div><div class="k">точность типа</div></div>
+      <div class="box"><div class="v">${App.state.requirePain ? (sc.painAnswered? (sc.accPain+"%") : "—") : "—"}</div><div class="k">точность “первой боли”</div></div>
+      <div class="box"><div class="v">${App.state.timerOn ? formatTime(App.state.timerSec) : "—"}</div><div class="k">время</div></div>
+    </div>
+
+    <div style="margin-top:12px;" class="card" style="box-shadow:none;">
+      <div class="title"><h2>Где проседает</h2></div>
+
+      <table class="table">
+        <thead><tr><th>Разрез</th><th>Кол-во</th><th>Верно</th><th>Точность</th></tr></thead>
+        <tbody>
+          ${byPersona.map(r=>`
+            <tr>
+              <td><b>${r.key==="HCP" ? "HCP (кабинет)" : "Аптека"}</b></td>
+              <td>${r.n}</td>
+              <td>${r.ok}</td>
+              <td>${r.acc}%</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+
+      <div style="height:10px;"></div>
+
+      <table class="table">
+        <thead><tr><th>Правильный тип</th><th>Кол-во</th><th>Верно</th><th>Точность</th></tr></thead>
+        <tbody>
+          ${byType.map(r=>`
+            <tr>
+              <td><b>${typeLabel(r.key)}</b></td>
+              <td>${r.n}</td>
+              <td>${r.ok}</td>
+              <td>${r.acc}%</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+
+      <div style="height:10px;"></div>
+
+      <div class="muted"><b>Матрица ошибок (что с чем путаешь):</b></div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Правильный \\ Выбранный</th>
+            ${cm.keys.map(k=>`<th>${typeLabel(k)}</th>`).join("")}
+          </tr>
+        </thead>
+        <tbody>
+          ${cm.keys.map(r=>`
+            <tr>
+              <th>${typeLabel(r)}</th>
+              ${cm.keys.map(c=>`<td>${cm.m[r][c]}</td>`).join("")}
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="controls" style="margin-top:12px;">
+      <button class="btn" id="btnAgain">Новая попытка</button>
+      <button class="btn secondary" id="btnReview">${miss.length ? `Разобрать ошибки (${miss.length})` : "Просмотр ответов"}</button>
+      <button class="btn secondary" id="btnExport">Экспорт CSV</button>
+    </div>
+
+    <div id="reviewSlot" style="margin-top:12px;"></div>
+  `;
+
+  document.getElementById("btnAgain").addEventListener("click", ()=>{
+    App.state.screen = "setup";
+    render();
+  });
+
+  document.getElementById("btnExport").addEventListener("click", ()=>{
+    exportCSV();
+  });
+
+  document.getElementById("btnReview").addEventListener("click", ()=>{
+    renderReview(miss);
+  });
+}
+
+function renderReview(miss){
+  const slot = document.getElementById("reviewSlot");
+  const answers = App.state.answers.filter(Boolean);
+  const list = miss.length ? miss : answers;
+
+  slot.innerHTML = `
+    <div class="card" style="box-shadow:none;">
+      <div class="title"><h2>${miss.length ? "Разбор ошибок" : "Все ответы"}</h2></div>
+      ${list.map(a=>{
+        const ok = a.pickType===a.correctType;
+        const it = ITEMS.find(x=>x.id===a.itemId);
+        return `
+          <div class="feedback ${ok?"good":"bad"}" style="margin-bottom:10px;">
+            <div class="fbTitle">
+              <div>${ok?"✅":"❌"} ${escapeHtml(it ? personaLabel(it.persona) : a.persona)}</div>
+              <div class="badge">ID: ${a.itemId}</div>
+            </div>
+            <div class="muted"><b>Фраза:</b> ${escapeHtml(a.text)}</div>
+            <div class="muted" style="margin-top:6px;">
+              <b>Правильно:</b> ${typeLabel(a.correctType)} • <b>Ты выбрал:</b> ${typeLabel(a.pickType)}
+            </div>
+            ${App.state.requirePain ? `
+              <div class="muted" style="margin-top:6px;">
+                <b>Первая боль:</b> ${escapeHtml(a.correctPain)} ${a.pickPain ? `• <b>Ты:</b> ${escapeHtml(a.pickPain)} ${a.pickPain===a.correctPain?"✅":"❌"}` : "• (не выбрано)"}
+              </div>
+            ` : ``}
+            ${a.replyText ? `<div class="muted" style="margin-top:6px;"><b>Твой ответ МП:</b> “${escapeHtml(a.replyText)}”</div>` : ``}
+            ${it ? `
+              <div class="muted" style="margin-top:6px;"><b>Почему:</b> ${escapeHtml(it.rationale)}</div>
+              <div class="muted" style="margin-top:6px;"><b>Эталон:</b> “${escapeHtml(it.sampleReply)}”</div>
+            ` : ``}
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+function renderKey(){
+  $left.innerHTML = `
+    <div class="title">
+      <h2>Ключ / подсказки для тренера и МП</h2>
+      <div class="badge">4 типа • 4 боли</div>
+    </div>
+
+    <p class="hint">
+      Это “шпаргалка”, чтобы участники быстро перенесли DISC в поведение: что слышу → что делаю.
+    </p>
+
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Тип</th>
+          <th>Первая боль</th>
+          <th>Как говорить (рамка ответа)</th>
+          <th>Красные флаги (чего избегать)</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${["D","I","S","C"].map(k=>{
+          const t = TYPES[k];
+          const fl = {
+            D:"длинные вступления, “история ради истории”, лишние детали",
+            I:"сухие цифры без “крючка”, монолог без вовлечения",
+            S:"давление, спешка, резкая смена схемы/процесса",
+            C:"общие слова, “маркетинговые” формулировки без источника"
+          }[k];
+          return `
+            <tr>
+              <td><b>${typeLabel(k)}</b><br><span class="muted">${t.short}</span></td>
+              <td><b>${t.pain}</b></td>
+              <td>${escapeHtml(t.replyFrame)}</td>
+              <td>${escapeHtml(fl)}</td>
+            </tr>
+          `;
+        }).join("")}
+      </tbody>
+    </table>
+
+    <div class="muted" style="margin-top:10px;">
+      <b>Смешанный тип — рабочее правило:</b> сначала дай форму 🔴 (коротко/структурно), затем добавь содержание 🟢/🔵/🟡 по реакции.
+    </div>
+  `;
+
+  $right.innerHTML = `
+    <div class="title"><h2>Как расширять пул фраз</h2></div>
+    <div class="muted">
+      В коде есть массив <span class="mono">ITEMS</span>. Добавляешь объект:
+      <br><br>
+      <span class="mono">{ id, persona:"HCP|PHARM", text, type:"D|I|S|C", pain, triggers[], rationale, sampleReply, calibrateQ }</span>
+      <br><br>
+      Правило качества: триггеры должны реально “вести” к боли, иначе будет угадайка.
+    </div>
+  `;
+}
+
+function renderSidebar(){
+  const s = App.state.screen;
+  if(s === "quiz"){
+    const q = currentQ();
+    const sc = score();
+    $right.innerHTML = `
+      <div class="title">
+        <h2>Панель</h2>
+        <div class="badge">${App.state.timerOn ? "⏱ "+formatTime(App.state.timerSec) : "⏱ —"}</div>
+      </div>
+
+      <div class="muted">
+        <b>Подсказка уровня 1:</b><br>
+        Найди “первую боль” в фразе: время/контроль, контакт/интерес, безопасность/спокойствие, доказательства/точность.
+      </div>
+
+      <div class="kpi">
+        <div class="box"><div class="v">${sc.accType}%</div><div class="k">точность (тип)</div></div>
+        <div class="box"><div class="v">${sc.answered}/${sc.total}</div><div class="k">отвечено</div></div>
+        <div class="box"><div class="v">${q.persona==="HCP"?"HCP":"Аптека"}</div><div class="k">контекст</div></div>
+      </div>
+
+      <div style="margin-top:12px;" class="muted">
+        <b>Шаблон ответа по выбранному типу:</b><br>
+        ${App.state.pickType ? `
+          <span style="color:var(${TYPES[App.state.pickType].colorVar}); font-weight:900;">
+            ${typeLabel(App.state.pickType)}
+          </span><br>
+          ${escapeHtml(TYPES[App.state.pickType].replyFrame)}
+        ` : "Выбери тип — покажу рамку ответа."}
+      </div>
+    `;
+    return;
+  }
+
+  if(s === "results"){
+    const sc = score();
+    $right.innerHTML = `
+      <div class="title"><h2>Что улучшать</h2></div>
+      <div class="muted">
+        1) Если путаешь 🔴 и 🔵 — тренируй “вывод vs источник”:<br>
+        🔴 просит <b>решение</b>, 🔵 просит <b>доказательства</b>.<br><br>
+        2) Если путаешь 🟡 и 🟢 — тренируй “вовлечение vs спокойствие”:<br>
+        🟡 хочет <b>интерес/кейс</b>, 🟢 хочет <b>безопасность/по шагам</b>.<br><br>
+        Точность сейчас: <b>${sc.accType}%</b>.
+      </div>
+    `;
+    return;
+  }
+
+  if(s === "key"){
+    // right set in renderKey()
+    return;
+  }
+
+  // setup sidebar already set in renderSetup
+}
+
+function exportCSV(){
+  const answers = App.state.answers.filter(Boolean);
+  const head = [
+    "attempt_started_at",
+    "mode",
+    "scope",
+    "timer_on",
+    "timer_seconds",
+    "item_id",
+    "persona",
+    "text",
+    "correct_type",
+    "picked_type",
+    "correct_pain",
+    "picked_pain",
+    "reply_text",
+    "answered_at"
+  ];
+  const lines = [head.join(",")];
+
+  const esc = (v)=>{
+    const s = (v==null) ? "" : String(v);
+    const safe = s.replaceAll('"','""');
+    return `"${safe}"`;
+  };
+
+  for(const a of answers){
+    const row = [
+      App.state.startedAt,
+      App.state.mode,
+      App.state.scope,
+      App.state.timerOn ? "1":"0",
+      App.state.timerSec,
+      a.itemId,
+      a.persona,
+      a.text,
+      a.correctType,
+      a.pickType,
+      a.correctPain,
+      a.pickPain || "",
+      a.replyText || "",
+      a.at
+    ].map(esc);
+    lines.push(row.join(","));
+  }
+
+  const blob = new Blob([lines.join("\n")], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `disc_trainer_${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function escapeHtml(s){
+  return String(s)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+// INIT
+App.load();
+render();
+</script>
+</body>
+</html>
